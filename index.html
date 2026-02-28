@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPERATION: AI ADVANTAGE — Victory Square Partners [CLASSIFIED]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+    :root {
+      --green-lightest: #97f377;
+      --green-light: #7bd15d;
+      --green: #65a74e;
+      --green-dark: #4f813e;
+      --green-darkest: #355629;
+      --yellow-lightest: #fff5c2;
+      --yellow-light: #ffef96;
+      --yellow: #ffe86b;
+      --gold: #d4af37;
+      --gold-light: #e8c84a;
+      --gold-dark: #b8960f;
+      --navy-light: #59709c;
+      --navy: #46597c;
+      --navy-dark: #344566;
+      --navy-darkest: #1a2235;
+      --black: #0a0e14;
+      --white: #ffffff;
+      --red: #c0392b;
+      --red-dark: #922b21;
+      --mono: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; overflow-y: scroll; }
+    @media (min-width: 901px) { html { scroll-snap-type: y proximity; } }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: rgba(255,255,255,0.85);
+      background: var(--black);
+      line-height: 1.6;
+    }
+
+    /* ─── Slide Base ──────────────────────────────────────────────── */
+    .slide {
+      min-height: 100vh;
+      width: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 80px;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .slide.visible { opacity: 1; transform: translateY(0); }
+
+    .slide-inner { width: 100%; max-width: 1200px; margin: 0 auto; }
+
+    /* ─── Scanline overlay ────────────────────────────────────────── */
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .slide-inner { position: relative; z-index: 3; }
+
+    /* ─── Navigation Dots ─────────────────────────────────────────── */
+    #nav-dots {
+      position: fixed; right: 24px; top: 50%;
+      transform: translateY(-50%); z-index: 1000;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .nav-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(212,175,55,0.15); cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.25s ease;
+      display: block; padding: 0;
+      appearance: none; -webkit-appearance: none; font-size: 0;
+    }
+    .nav-dot:hover { background: var(--gold-dark); }
+    .nav-dot.active {
+      background: var(--gold);
+      border-color: var(--white);
+      transform: scale(1.3);
+    }
+
+    /* ─── Classified Stamp ────────────────────────────────────────── */
+    .classified-stamp {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+      border: 2px solid var(--red);
+      padding: 4px 14px;
+      transform: rotate(-3deg);
+      opacity: 0.85;
+    }
+    .classified-stamp.gold {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    /* ─── Section Label ───────────────────────────────────────────── */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    /* ─── Typography ──────────────────────────────────────────────── */
+    h1 { font-size: clamp(32px, 5vw, 64px); font-weight: 900; line-height: 1.05; }
+    h2 { font-size: clamp(24px, 3.5vw, 42px); font-weight: 800; line-height: 1.15; }
+    h3 { font-size: clamp(18px, 2.5vw, 26px); font-weight: 700; line-height: 1.25; }
+    h4 { font-size: 16px; font-weight: 700; }
+    p  { font-size: 15px; line-height: 1.7; }
+
+    .slide-header { margin-bottom: 40px; }
+    .slide-header h2 { color: var(--white); }
+    .slide-header .slide-subtitle {
+      font-size: 15px; color: rgba(255,255,255,0.5);
+      margin-top: 8px; max-width: 680px;
+    }
+
+    /* ─── Dossier Cards ───────────────────────────────────────────── */
+    .card {
+      background: rgba(212,175,55,0.04);
+      border-left: 3px solid var(--gold-dark);
+      border-radius: 0 8px 8px 0;
+      padding: 28px 28px 28px 24px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+    }
+    .card h4 { color: var(--gold-light); margin-bottom: 8px; font-family: var(--mono); }
+    .card p { color: rgba(255,255,255,0.65); font-size: 14px; line-height: 1.65; }
+
+    /* ─── Grid helpers ────────────────────────────────────────────── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+
+    /* ─── VSP Diamond Insignia ────────────────────────────────────── */
+    .vsp-diamond {
+      width: 80px; height: 80px;
+      position: relative; margin-bottom: 32px;
+    }
+    .vsp-diamond.small { width: 56px; height: 56px; margin-bottom: 20px; }
+    .vsp-diamond .layer {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+    .vsp-diamond .layer-navy  { width: 80px; height: 80px; background: var(--navy-darkest); border: 1px solid var(--gold-dark); }
+    .vsp-diamond .layer-yellow { width: 58px; height: 58px; background: var(--gold); }
+    .vsp-diamond .layer-green  { width: 36px; height: 36px; background: var(--green); }
+    .vsp-diamond.small .layer-navy  { width: 56px; height: 56px; }
+    .vsp-diamond.small .layer-yellow { width: 40px; height: 40px; }
+    .vsp-diamond.small .layer-green  { width: 24px; height: 24px; }
+
+    /* ─── SLIDE 1: COVER ──────────────────────────────────────────── */
+    #slide-1 {
+      background: radial-gradient(ellipse at 30% 40%, #1a2235 0%, #0a0e14 70%);
+      color: var(--white);
+      align-items: flex-start;
+    }
+    #slide-1 .accent-circle { position: absolute; border-radius: 50%; pointer-events: none; }
+    #slide-1 .c1 { width: 640px; height: 640px; background: var(--gold); opacity: 0.04; top: -220px; right: -180px; }
+    #slide-1 .c2 { width: 420px; height: 420px; background: var(--green); opacity: 0.05; bottom: -120px; left: -90px; }
+
+    #slide-1 h1 { color: var(--white); max-width: 760px; }
+    #slide-1 h1 .gold { color: var(--gold); }
+
+    .cover-rule { width: 72px; height: 3px; background: var(--gold); border-radius: 2px; margin: 24px 0; }
+
+    #slide-1 .cover-subtitle {
+      font-family: var(--mono);
+      font-size: clamp(13px, 1.5vw, 16px);
+      font-weight: 400;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      letter-spacing: 0.08em;
+    }
+    #slide-1 .cover-tagline {
+      font-size: clamp(14px, 1.8vw, 18px);
+      font-weight: 400;
+      color: rgba(255,255,255,0.55);
+      max-width: 560px; line-height: 1.6;
+      margin-bottom: 40px;
+    }
+    .cover-cta {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1.5px solid var(--gold-dark);
+      padding: 12px 28px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .cover-cta:hover {
+      background: rgba(212,175,55,0.1);
+      border-color: var(--gold);
+      color: var(--white);
+    }
+
+    /* Typewriter blink */
+    .cursor-blink::after {
+      content: '|';
+      animation: blink 1s step-end infinite;
+      color: var(--gold);
+      font-weight: 100;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ─── SLIDE 2: CHATHAM HOUSE ──────────────────────────────────── */
+    #slide-2 {
+      background: radial-gradient(ellipse at 50% 50%, #1a0a0a 0%, var(--black) 70%);
+    }
+    .chatham-box {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+      border: 2px solid var(--red-dark);
+      padding: 48px 60px;
+      position: relative;
+    }
+    .chatham-box::before {
+      content: 'CLASSIFIED';
+      position: absolute;
+      top: -14px; left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      background: var(--black);
+      padding: 0 20px;
+    }
+    .chatham-box h2 { color: var(--red); margin-bottom: 20px; }
+    .chatham-box .chatham-text {
+      font-size: 16px; color: rgba(255,255,255,0.75);
+      line-height: 1.8; max-width: 600px; margin: 0 auto 24px;
+    }
+    .chatham-box .chatham-rule {
+      font-family: var(--mono);
+      font-size: 13px; font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+      line-height: 1.7;
+    }
+
+    /* ─── SLIDE 3: THREAT BRIEFING ────────────────────────────────── */
+    #slide-3 { background: radial-gradient(ellipse at 60% 30%, #1a2235 0%, var(--black) 70%); }
+
+    /* ─── SLIDE 4: THE MISSION ────────────────────────────────────── */
+    #slide-4 { background: radial-gradient(ellipse at 40% 60%, #1a2235 0%, var(--black) 70%); }
+
+    .approach-col {
+      background: rgba(212,175,55,0.03);
+      border: 1px solid rgba(212,175,55,0.1);
+      border-radius: 12px;
+      padding: 36px 28px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .approach-col:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-dark);
+    }
+    .approach-icon {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: rgba(212,175,55,0.08);
+      border: 1px solid var(--gold-dark);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .approach-icon svg { width: 26px; height: 26px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .approach-col h3 { color: var(--white); margin-bottom: 10px; }
+    .approach-col p { font-size: 14px; color: rgba(255,255,255,0.6); }
+
+    /* ─── SLIDE 5: MISSION PARAMETERS ─────────────────────────────── */
+    #slide-5 { background: radial-gradient(ellipse at 50% 40%, #1a2235 0%, var(--black) 70%); }
+
+    .day-card {
+      background: rgba(212,175,55,0.03);
+      border-top: 3px solid var(--gold);
+      border-radius: 0 0 12px 12px;
+      padding: 32px 28px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .day-card:hover { background: rgba(212,175,55,0.06); transform: translateY(-3px); }
+    .day-card .day-num {
+      font-family: var(--mono);
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .day-card h3 { color: var(--white); margin-bottom: 4px; }
+    .day-card .day-sub { font-size: 13px; font-weight: 500; color: var(--gold-light); margin-bottom: 14px; }
+    .day-card p { font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.65; }
+
+    /* ─── SLIDE 6: FIELD OPS (TIMELINE) ───────────────────────────── */
+    #slide-6 { background: radial-gradient(ellipse at 30% 50%, #1a2235 0%, var(--black) 70%); }
+
+    .timeline { position: relative; padding-left: 32px; }
+    .timeline::before {
+      content: ''; position: absolute;
+      left: 8px; top: 8px; bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--gold), var(--navy-dark));
+      border-radius: 2px;
+    }
+    .timeline-item {
+      position: relative; margin-bottom: 18px;
+      display: flex; align-items: flex-start; gap: 16px;
+      opacity: 0; transform: translateX(-8px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .timeline-item.ti-visible { opacity: 1; transform: translateX(0); }
+    .timeline-dot {
+      position: absolute; left: -28px; top: 6px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid rgba(212,175,55,0.3);
+      flex-shrink: 0;
+    }
+    .timeline-time {
+      font-family: var(--mono);
+      font-size: 12px; font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      min-width: 60px; padding-top: 2px;
+    }
+    .timeline-text strong { display: block; font-size: 14px; font-weight: 700; color: var(--white); }
+    .timeline-text span { font-size: 13px; color: rgba(255,255,255,0.55); }
+
+    .callout-box {
+      background: rgba(212,175,55,0.04);
+      border: 1px solid rgba(212,175,55,0.15);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+    .callout-box p { font-size: 15px; font-weight: 500; line-height: 1.6; }
+    .callout-box strong { color: var(--gold); }
+
+    /* ─── Location Slides (7-11) ──────────────────────────────────── */
+    .location-slide { align-items: flex-start; color: var(--white); }
+
+    #slide-7  { background: radial-gradient(ellipse at 30% 30%, #2a1a0a 0%, var(--black) 70%); }
+    #slide-8  { background: radial-gradient(ellipse at 60% 30%, #0f1a2a 0%, var(--black) 70%); }
+    #slide-9  { background: radial-gradient(ellipse at 40% 60%, #0a1a1a 0%, var(--black) 70%); }
+    #slide-10 { background: radial-gradient(ellipse at 50% 40%, #1a150a 0%, var(--black) 70%); }
+    #slide-11 { background: radial-gradient(ellipse at 60% 50%, #0a1414 0%, var(--black) 70%); }
+
+    .venue-name { font-size: clamp(20px, 2.8vw, 34px); font-weight: 800; color: var(--white); margin-bottom: 6px; }
+    .venue-tagline {
+      font-size: clamp(14px, 1.8vw, 18px); font-weight: 300;
+      color: var(--gold-light); margin-bottom: 20px; font-style: italic;
+    }
+
+    .resort-cta {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold);
+      text-decoration: none;
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 24px;
+      padding: 8px 20px; margin-bottom: 28px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .resort-cta:hover { background: rgba(212,175,55,0.1); border-color: var(--gold); color: var(--white); }
+
+    .location-details { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .location-detail-item { display: flex; align-items: flex-start; gap: 12px; }
+    .detail-bullet { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-top: 8px; flex-shrink: 0; }
+    .location-detail-item p { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.6; }
+
+    .signature-moment {
+      background: rgba(212,175,55,0.04);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 10px 10px 0;
+      padding: 20px 24px; margin-bottom: 24px;
+    }
+    .signature-moment p { font-size: 15px; font-weight: 300; color: rgba(255,255,255,0.8); line-height: 1.7; font-style: italic; }
+    .signature-moment .moment-label {
+      font-family: var(--mono);
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold-dark); margin-bottom: 6px; display: block;
+    }
+
+    .experience-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+    .exp-card {
+      background: rgba(212,175,55,0.03);
+      border: 1px solid rgba(212,175,55,0.08);
+      border-radius: 10px; padding: 16px 14px; text-align: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .exp-card:hover { background: rgba(212,175,55,0.06); transform: translateY(-2px); }
+    .exp-card-name { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 4px; color: var(--gold); }
+    .exp-card-desc { font-size: 11px; color: rgba(255,255,255,0.45); line-height: 1.4; }
+
+    .mini-agenda { margin-top: 28px; border-top: 1px solid rgba(212,175,55,0.1); padding-top: 24px; }
+    .mini-agenda-label {
+      font-family: var(--mono);
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(212,175,55,0.5); margin-bottom: 14px;
+    }
+    .mini-agenda-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .mini-day {
+      background: rgba(212,175,55,0.03);
+      border-radius: 10px; padding: 18px 16px;
+      border-top: 2px solid var(--gold-dark);
+    }
+    .mini-day-num {
+      font-family: var(--mono);
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 2px;
+    }
+    .mini-day-title { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+    .mini-day-items { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+    .flights-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .flight-item { background: rgba(212,175,55,0.04); border-radius: 8px; padding: 12px 14px; text-align: center; }
+    .flight-item .city { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 2px; }
+    .flight-item .duration { font-size: 13px; color: rgba(255,255,255,0.5); }
+    .flights-label {
+      font-family: var(--mono);
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(212,175,55,0.4); margin-bottom: 10px;
+    }
+
+    .location-accent { position: absolute; border-radius: 50%; opacity: 0.04; pointer-events: none; }
+
+    .location-slide .slide-inner { position: relative; z-index: 3; }
+
+    /* ─── Rule Dividers ───────────────────────────────────────────── */
+    .rule { width: 60px; height: 3px; background: var(--gold-dark); border-radius: 2px; margin: 16px 0 28px; }
+    .rule.centered { margin-left: auto; margin-right: auto; }
+
+    /* ─── MAP SLIDE ───────────────────────────────────────────────── */
+    #slide-12 { background: radial-gradient(ellipse at 50% 50%, #1a2235 0%, var(--black) 70%); color: var(--white); }
+    .map-wrap { max-width: 960px; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 1px solid rgba(212,175,55,0.1); }
+    #leaflet-map { width: 100%; height: 480px; background: #0a0e14; }
+
+    .leaflet-popup-content-wrapper { background: var(--black) !important; color: var(--white) !important; border-radius: 10px !important; box-shadow: 0 6px 24px rgba(0,0,0,0.7) !important; border: 1px solid rgba(212,175,55,0.2) !important; }
+    .leaflet-popup-tip { background: var(--black) !important; }
+    .leaflet-popup-content { margin: 14px 16px !important; font-family: 'Inter', sans-serif !important; }
+    .leaflet-popup-content .popup-venue { font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 2px; }
+    .leaflet-popup-content .popup-location { font-size: 12px; color: rgba(255,255,255,0.45); margin-bottom: 8px; }
+    .leaflet-popup-content .popup-quarter { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; }
+    .leaflet-popup-content .popup-cta { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); text-decoration: none; border: 1px solid rgba(212,175,55,0.3); border-radius: 16px; padding: 4px 12px; margin-top: 6px; transition: background 0.2s; }
+    .leaflet-popup-content .popup-cta:hover { background: rgba(212,175,55,0.1); }
+    .leaflet-container a.leaflet-popup-close-button { color: rgba(255,255,255,0.3) !important; }
+    .leaflet-container a.leaflet-popup-close-button:hover { color: var(--white) !important; }
+    .leaflet-control-attribution { background: rgba(10,14,20,0.8) !important; color: rgba(255,255,255,0.2) !important; font-size: 10px !important; }
+    .leaflet-control-attribution a { color: rgba(255,255,255,0.3) !important; }
+
+    /* ─── PRICING ─────────────────────────────────────────────────── */
+    #slide-13 { background: radial-gradient(ellipse at 50% 40%, #1a2235 0%, var(--black) 70%); color: var(--white); }
+    #slide-13 .slide-inner { max-width: 1280px; }
+
+    .cost-breakdown {
+      background: rgba(212,175,55,0.03);
+      border: 1px solid rgba(212,175,55,0.08);
+      color: var(--white); border-radius: 12px;
+      padding: 28px 32px; font-family: var(--mono);
+      font-size: 13px; line-height: 1.9; margin-bottom: 32px;
+    }
+    .cost-breakdown .cb-title {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px;
+    }
+    .cost-line { display: flex; justify-content: space-between; color: rgba(255,255,255,0.6); }
+    .cost-line.total { color: var(--white); font-weight: 700; border-top: 1px solid rgba(212,175,55,0.15); margin-top: 4px; padding-top: 6px; }
+    .cost-line.vsp-header { color: var(--gold-light); font-weight: 700; margin-top: 16px; }
+    .cost-line.vsp-total { color: var(--gold-light); font-weight: 700; border-top: 1px solid rgba(212,175,55,0.15); margin-top: 4px; padding-top: 6px; }
+
+    .pricing-tiers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+    .tier-card {
+      border: 1px solid rgba(212,175,55,0.1);
+      border-radius: 12px; padding: 28px 24px;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+      background: rgba(212,175,55,0.02);
+    }
+    .tier-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.5); }
+    .tier-card.featured { border-color: var(--gold); box-shadow: 0 4px 20px rgba(212,175,55,0.1); }
+    .tier-card .tier-badge {
+      position: absolute; top: -12px; left: 24px;
+      background: var(--gold); color: var(--black);
+      font-family: var(--mono);
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 20px;
+    }
+    .tier-price { font-size: clamp(24px, 2.5vw, 32px); font-weight: 900; color: var(--white); margin-bottom: 2px; }
+    .tier-name { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--gold-dark); margin-bottom: 16px; letter-spacing: 0.05em; }
+    .tier-features { list-style: none; padding: 0; margin: 0; }
+    .tier-features li { font-size: 13px; color: rgba(255,255,255,0.65); padding: 5px 0; padding-left: 18px; position: relative; line-height: 1.5; }
+    .tier-features li::before { content: '//'; position: absolute; left: 0; color: var(--gold-dark); font-family: var(--mono); font-weight: 700; font-size: 11px; }
+    .tier-features li.plus-item::before { content: '+'; color: var(--navy-light); }
+    .pricing-note { font-size: 13px; color: rgba(255,255,255,0.4); text-align: center; margin-top: 24px; font-style: italic; max-width: 700px; margin-left: auto; margin-right: auto; }
+
+    .investment-visual { display: flex; align-items: center; gap: 28px; background: rgba(212,175,55,0.03); border: 1px solid rgba(212,175,55,0.08); border-radius: 16px; padding: 28px 36px; margin-bottom: 28px; }
+    .investment-ratio { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .ratio-number { font-size: 48px; font-weight: 900; color: var(--gold); line-height: 1; }
+    .ratio-label { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(212,175,55,0.5); margin-top: 4px; }
+    .investment-bar-wrap { flex: 1; }
+    .investment-bar { display: flex; border-radius: 8px; overflow: hidden; height: 36px; margin-bottom: 10px; }
+    .inv-you { background: var(--green); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--white); white-space: nowrap; padding: 0 14px; }
+    .inv-vsp { background: var(--gold); flex: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--black); white-space: nowrap; }
+    .investment-caption { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+    .investment-caption strong { color: var(--gold-light); font-weight: 700; }
+
+    /* ─── CALENDAR ────────────────────────────────────────────────── */
+    #slide-14 { background: radial-gradient(ellipse at 40% 50%, #1a2235 0%, var(--black) 70%); color: var(--white); }
+    .quarter-card {
+      background: rgba(212,175,55,0.03);
+      border-radius: 12px; padding: 32px 24px;
+      text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      border-top: 3px solid var(--gold-dark);
+    }
+    .quarter-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    .quarter-label { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .quarter-card h3 { color: var(--white); margin-bottom: 4px; font-size: 18px; }
+    .quarter-card .q-tagline { font-size: 13px; color: rgba(255,255,255,0.45); font-style: italic; margin-bottom: 12px; }
+    .quarter-card .q-vibe { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+    .calendar-note { text-align: center; margin-top: 28px; font-size: 14px; color: rgba(255,255,255,0.4); font-style: italic; }
+
+    /* ─── OPERATIVE PROFILES ──────────────────────────────────────── */
+    #slide-15 { background: radial-gradient(ellipse at 50% 50%, #1a2235 0%, var(--black) 70%); color: var(--white); }
+    .profile-card {
+      background: rgba(212,175,55,0.03);
+      border-radius: 12px; padding: 32px 28px;
+      border-left: 3px solid var(--gold-dark);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .profile-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.4); border-color: var(--gold); }
+    .profile-card h3 { color: var(--white); margin-bottom: 10px; font-size: 18px; }
+    .profile-card p { font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.65; }
+
+    .cohort-callout {
+      background: rgba(212,175,55,0.04);
+      border: 1px solid rgba(212,175,55,0.1);
+      color: var(--white); border-radius: 12px;
+      padding: 28px 32px; margin-top: 28px;
+      display: flex; align-items: center; gap: 24px;
+    }
+    .cohort-callout p { font-size: 15px; line-height: 1.65; color: rgba(255,255,255,0.75); }
+    .cohort-callout strong { color: var(--gold); }
+    .cohort-callout-dot {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--gold-dark);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono);
+      font-size: 18px; font-weight: 900; color: var(--black);
+    }
+
+    /* ─── FAMILY ──────────────────────────────────────────────────── */
+    #slide-16 { background: radial-gradient(ellipse at 50% 50%, #1a2235 0%, var(--black) 70%); color: var(--white); text-align: center; align-items: center; }
+    .family-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: rgba(212,175,55,0.05);
+      border: 2px solid var(--gold-dark);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 28px;
+    }
+    .family-icon svg { width: 36px; height: 36px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    #slide-16 h2 { color: var(--white); max-width: 700px; margin: 0 auto 16px; }
+    #slide-16 .family-lead { font-size: clamp(15px, 2vw, 18px); font-weight: 400; color: rgba(255,255,255,0.6); max-width: 640px; margin: 0 auto 36px; line-height: 1.7; }
+    .family-offer { background: rgba(212,175,55,0.04); border: 1px solid rgba(212,175,55,0.15); border-radius: 12px; padding: 32px 40px; max-width: 600px; margin: 0 auto; text-align: center; }
+    .family-offer p { font-size: 15px; color: rgba(255,255,255,0.75); line-height: 1.7; }
+    .family-offer strong { color: var(--gold); }
+
+    /* ─── CLOSING / SELF DESTRUCT ─────────────────────────────────── */
+    #slide-17 {
+      background: radial-gradient(ellipse at 50% 50%, #1a2235 0%, var(--black) 70%);
+      color: var(--white); text-align: center; align-items: center;
+    }
+    #slide-17 h2 { color: var(--white); max-width: 700px; margin: 0 auto 16px; }
+    #slide-17 .closing-tagline { font-size: clamp(14px, 1.8vw, 18px); font-weight: 400; color: rgba(255,255,255,0.5); max-width: 520px; margin: 0 auto 40px; line-height: 1.65; }
+
+    .apply-btn {
+      display: inline-block;
+      font-family: var(--mono);
+      background: var(--gold);
+      color: var(--black);
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 16px 40px;
+      border-radius: 0;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(212,175,55,0.25);
+      margin-bottom: 24px;
+    }
+    .apply-btn:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(212,175,55,0.35); }
+
+    .contact-line { font-size: 14px; color: rgba(255,255,255,0.4); margin-bottom: 48px; }
+    .contact-line a { color: rgba(212,175,55,0.6); text-decoration: none; border-bottom: 1px solid rgba(212,175,55,0.2); transition: color 0.2s, border-color 0.2s; }
+    .contact-line a:hover { color: var(--gold); border-color: var(--gold); }
+    .footer-wordmark { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.2); }
+
+    .self-destruct {
+      font-family: var(--mono);
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--red);
+      opacity: 0.6;
+      margin-top: 32px;
+      animation: pulse-red 2s ease-in-out infinite;
+    }
+    @keyframes pulse-red { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.7; } }
+
+    /* ─── Responsive: Tablet ──────────────────────────────────────── */
+    @media (max-width: 900px) {
+      html { scroll-snap-type: y proximity; }
+      .slide { padding: 48px 32px; min-height: auto; padding-top: 60px; padding-bottom: 60px; }
+      .grid-2, .grid-3, .grid-4, .grid-5, .pricing-tiers, .flights-grid { grid-template-columns: 1fr 1fr; }
+      #nav-dots { display: none; }
+      .experience-grid { grid-template-columns: 1fr 1fr 1fr; }
+      .mini-agenda-days { grid-template-columns: 1fr 1fr 1fr; }
+      .investment-visual { flex-direction: column; text-align: center; }
+      .location-slide .slide-inner > div:first-child { display: grid !important; grid-template-columns: 1fr !important; gap: 32px !important; }
+      #slide-6 .slide-inner > div[style] { display: grid !important; grid-template-columns: 1fr !important; gap: 28px !important; }
+    }
+
+    @media (max-width: 600px) {
+      html { scroll-snap-type: none; }
+      .slide { padding: 40px 20px; min-height: auto; }
+      h1 { font-size: clamp(26px, 8vw, 42px); }
+      h2 { font-size: clamp(22px, 6vw, 32px); }
+      h3 { font-size: clamp(16px, 4.5vw, 22px); }
+      .slide-header { margin-bottom: 28px; }
+      .grid-2, .grid-3, .grid-4, .grid-5, .pricing-tiers { grid-template-columns: 1fr; }
+      .flights-grid { grid-template-columns: 1fr 1fr; }
+      .experience-grid, .mini-agenda-days { grid-template-columns: 1fr; }
+      .cohort-callout { flex-direction: column; padding: 20px; gap: 16px; }
+      .investment-visual { padding: 20px; gap: 20px; }
+      .investment-bar { flex-direction: column; height: auto; }
+      .inv-you, .inv-vsp { width: 100%; padding: 10px; justify-content: center; }
+      .cost-breakdown { padding: 20px; font-size: 12px; }
+      .card, .tier-card, .approach-col, .day-card { padding: 20px; }
+      .location-accent { display: none; }
+      #slide-1 .accent-circle { display: none; }
+      .chatham-box { padding: 32px 24px; }
+      .family-offer { padding: 24px 20px; }
+      .apply-btn { padding: 14px 32px; font-size: 12px; }
+      #leaflet-map { height: 360px; }
+    }
+
+    @media (max-width: 380px) {
+      .slide { padding: 32px 16px; }
+      .flights-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Accessibility ───────────────────────────────────────────── */
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .skip-link { position: absolute; top: -100px; left: 16px; background: var(--gold); color: var(--black); padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; z-index: 2000; text-decoration: none; transition: top 0.15s; }
+    .skip-link:focus { top: 16px; }
+
+    /* ─── Print ────────────────────────────────────────────────────── */
+    @media print {
+      html { scroll-snap-type: none; overflow: visible; }
+      .slide { min-height: auto; opacity: 1 !important; transform: none !important; page-break-after: always; padding: 32px 40px; }
+      .slide::after { display: none; }
+      #nav-dots, .skip-link, .location-accent { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#slide-1" class="skip-link">Skip to content</a>
+
+  <nav id="nav-dots" aria-label="Slide navigation">
+    <button class="nav-dot active" data-target="0" aria-label="Cover" title="Cover"></button>
+    <button class="nav-dot" data-target="1" aria-label="Protocol Zero" title="Protocol Zero"></button>
+    <button class="nav-dot" data-target="2" aria-label="Threat Briefing" title="Threat Briefing"></button>
+    <button class="nav-dot" data-target="3" aria-label="The Mission" title="The Mission"></button>
+    <button class="nav-dot" data-target="4" aria-label="Mission Parameters" title="Mission Parameters"></button>
+    <button class="nav-dot" data-target="5" aria-label="Field Operations" title="Field Operations"></button>
+    <button class="nav-dot" data-target="6" aria-label="Safe House: Sedona" title="Sedona"></button>
+    <button class="nav-dot" data-target="7" aria-label="Safe House: Deer Valley" title="Deer Valley"></button>
+    <button class="nav-dot" data-target="8" aria-label="Safe House: Miami" title="Miami"></button>
+    <button class="nav-dot" data-target="9" aria-label="Safe House: Nashville" title="Nashville"></button>
+    <button class="nav-dot" data-target="10" aria-label="Safe House: Grand Cayman" title="Grand Cayman"></button>
+    <button class="nav-dot" data-target="11" aria-label="Operations Map" title="Operations Map"></button>
+    <button class="nav-dot" data-target="12" aria-label="Mission Cost" title="Mission Cost"></button>
+    <button class="nav-dot" data-target="13" aria-label="Mission Calendar" title="Calendar"></button>
+    <button class="nav-dot" data-target="14" aria-label="Operative Profiles" title="Operatives"></button>
+    <button class="nav-dot" data-target="15" aria-label="Family Protocol" title="Family"></button>
+    <button class="nav-dot" data-target="16" aria-label="Accept Mission" title="Accept"></button>
+  </nav>
+
+  <!-- ═══ SLIDE 1: COVER ═══════════════════════════════════════════ -->
+  <section class="slide" id="slide-1" data-index="0" role="region" aria-label="Cover">
+    <div class="accent-circle c1"></div>
+    <div class="accent-circle c2"></div>
+    <div class="slide-inner">
+      <div class="vsp-diamond">
+        <div class="layer layer-navy"></div>
+        <div class="layer layer-yellow"></div>
+        <div class="layer layer-green"></div>
+      </div>
+      <div class="classified-stamp gold">Eyes Only</div>
+      <div style="height:20px;"></div>
+      <h1>Operation:<br><span class="gold">AI Advantage</span></h1>
+      <div class="cover-rule"></div>
+      <p class="cover-subtitle">VICTORY SQUARE PARTNERS // CLASSIFIED BRIEFING</p>
+      <p class="cover-tagline">
+        72 hours. Embedded engineers. Infrastructure you deploy Monday morning. Everything discussed stays in the room.
+      </p>
+      <a href="#slide-2" class="cover-cta">Begin Briefing &rarr;</a>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 2: CHATHAM HOUSE RULE ══════════════════════════════ -->
+  <section class="slide" id="slide-2" data-index="1" role="region" aria-label="Protocol Zero">
+    <div class="slide-inner">
+      <div class="chatham-box">
+        <h2>Protocol Zero</h2>
+        <p class="chatham-text">
+          This operation runs under <strong style="color:var(--gold);">Chatham House Rule</strong>. Participants may use the information received, but neither the identity nor affiliation of any speaker or participant may be revealed.
+        </p>
+        <p class="chatham-rule">
+          What's built in this room stays in this room.<br>
+          What's said at this table stays at this table.<br>
+          Your identity is protected. Your competitors will never know you were here.
+        </p>
+        <div style="margin-top:28px;">
+          <span class="classified-stamp">Chatham House Rule in Effect</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 3: THREAT BRIEFING ═════════════════════════════════ -->
+  <section class="slide" id="slide-3" data-index="2">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div class="section-label">Threat Briefing // Intel Assessment</div>
+        <h2>The Intelligence Gap<br>Is Widening.</h2>
+        <p class="slide-subtitle">Every quarter that passes, the gap between AI-native operators and everyone else becomes harder to close. Here is the threat landscape.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h4>// THE CONFERENCE TRAP</h4>
+          <p>You attended the summit. The slides were inspiring. You went home. Nothing was different. The frameworks don't build themselves. Intel without action is just noise.</p>
+        </div>
+        <div class="card">
+          <h4>// THE FRAMEWORK FALLACY</h4>
+          <p>Your team has three AI strategy documents. None of them produced a working tool. Decks don't deploy. Roadmaps don't run. Plans without operators are paperweights.</p>
+        </div>
+        <div class="card">
+          <h4>// THE TALENT GAP</h4>
+          <p>You know AI matters. You don't have engineers who can build what you actually need — and hiring them takes twelve months you don't have. The clock is running.</p>
+        </div>
+        <div class="card">
+          <h4>// THE URGENCY PROBLEM</h4>
+          <p>Every quarter that passes, the gap between AI-native funds and everyone else widens. Watching from the sidelines is not a neutral position — it's a losing one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 4: THE MISSION ═════════════════════════════════════ -->
+  <section class="slide" id="slide-4" data-index="3">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div class="section-label">Mission Architecture</div>
+        <h2>We Deploy Engineers<br>Into the Field.</h2>
+        <p class="slide-subtitle">Not slides about transformation. Not a keynote. Actual engineers, embedded alongside you, building live systems.</p>
+      </div>
+      <div class="grid-3">
+        <div class="approach-col">
+          <div class="approach-icon">
+            <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          </div>
+          <h3>Not Lectures</h3>
+          <p>No keynotes. No panels. No strategy decks. Real engineers sit next to you and build. The operation is the training.</p>
+        </div>
+        <div class="approach-col">
+          <div class="approach-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <h3>Your Intel</h3>
+          <p>We don't use demo data. You bring your LP reports, deal flow, and portfolio data. We build on what's real — classified, actionable, yours.</p>
+        </div>
+        <div class="approach-col">
+          <div class="approach-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h3>Mission Complete</h3>
+          <p>A working Claude Code environment. A custom workflow prototype. A 12-month AI roadmap. All yours, deployed day one back at base.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 5: MISSION PARAMETERS ══════════════════════════════ -->
+  <section class="slide" id="slide-5" data-index="4">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div class="section-label">Mission Parameters</div>
+        <h2>72 Hours. Three Phases.</h2>
+        <p class="slide-subtitle">A progressive arc from infiltration to extraction. You arrive with questions. You leave with weapons.</p>
+      </div>
+      <div class="grid-3">
+        <div class="day-card">
+          <div class="day-num">Phase One</div>
+          <h3>Infiltrate</h3>
+          <div class="day-sub">Setup + First Build</div>
+          <p>Arrive at the safe house. Install your environment. Meet your paired engineer. Build your first weapon system on demo data. Leave the conference mindset behind.</p>
+        </div>
+        <div class="day-card">
+          <div class="day-num">Phase Two</div>
+          <h3>Operate</h3>
+          <div class="day-sub">Your Mission, Your Data</div>
+          <p>Design your blueprint. Build on your actual classified business data. Your engineer co-creates alongside you. The breakthrough happens here.</p>
+        </div>
+        <div class="day-card">
+          <div class="day-num">Phase Three</div>
+          <h3>Extract</h3>
+          <div class="day-sub">Roadmap + Deployment</div>
+          <p>Demo what you built. Map the next 12 months. Sign your roadmap with your engineer. Leave with tools, not theories. Mission complete.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 6: FIELD OPERATIONS (TIMELINE) ═════════════════════ -->
+  <section class="slide" id="slide-6" data-index="5">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div class="section-label">Field Operations</div>
+        <h2>A Day in the Field</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;">
+        <div class="timeline" id="timeline-container">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">07:00</div>
+            <div class="timeline-text"><strong>Dawn Protocol</strong><span>Guided walk, no devices. The day starts with clarity and silence.</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">08:00</div>
+            <div class="timeline-text"><strong>Briefing Room Breakfast</strong><span>Family style. Introductions deepen. The room becomes a team.</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">09:00</div>
+            <div class="timeline-text"><strong>Paired Operations</strong><span>You and your engineer, side by side, building. This is the core mission.</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">12:00</div>
+            <div class="timeline-text"><strong>Curated Lunch</strong><span>Unhurried. Served. An hour that restores rather than depletes.</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">13:30</div>
+            <div class="timeline-text"><strong>Deep Build Block</strong><span>Heads-down engineering. The long afternoon is where most of the work gets done.</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">17:00</div>
+            <div class="timeline-text"><strong>Recon Walk — Devices Off</strong><span>Movement, air, perspective. Non-negotiable.</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">19:00</div>
+            <div class="timeline-text"><strong>Private Dinner</strong><span>Curated conversation, no agendas. Chatham House Rule. The table is where trust is built.</span></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="callout-box">
+            <p><strong>8–12 operatives. 5 VSP engineers.</strong> 72 hours of building, not watching. The ratio is intentional — every operative gets real engineering time, not a shared screen and a briefing deck.</p>
+          </div>
+          <div class="card">
+            <h4>// WHY THE STRUCTURE</h4>
+            <p>Environment shapes output. The walks, the dinners, the unhurried meals — they aren't luxury add-ons. They're the conditions under which operatives do their best work. We engineer for that deliberately.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 7: SAFE HOUSE — SEDONA ═════════════════════════════ -->
+  <section class="slide location-slide" id="slide-7" data-index="6">
+    <div class="location-accent" style="width:500px;height:500px;background:var(--gold);top:-150px;right:-150px;"></div>
+    <div class="slide-inner">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center;">
+        <div>
+          <div class="section-label">Safe House Alpha // Q2</div>
+          <div class="venue-name">Enchantment Resort</div>
+          <div class="venue-tagline">Sedona, Arizona — The Desert Operation</div>
+          <a href="https://www.enchantmentresort.com/" target="_blank" rel="noopener" class="resort-cta">Recon: Enchantment Resort &rarr;</a>
+          <div class="location-details">
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Set inside Boynton Canyon — red rock walls rise on three sides. The canyon doesn't care about your Q1 numbers.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Canyon hike at dawn. Private mesa dinner under the stars. The desert teaches radical efficiency through necessity.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>The desert rewards simplicity and punishes complexity without purpose. So does AI. Both strip away the non-essential.</p></div>
+          </div>
+          <div class="signature-moment">
+            <span class="moment-label">Mission Moment</span>
+            <p>Dawn breaks over Boynton Canyon at 05:47. You're standing on red earth 300 million years old. By 07:00 you'll be building with your engineer. But this — this is where the clarity starts.</p>
+          </div>
+          <div class="experience-grid">
+            <div class="exp-card"><div class="exp-card-name">Desert Dawn Protocol</div><div class="exp-card-desc">Canyon rim walk at first light. No devices. Just red earth and silence.</div></div>
+            <div class="exp-card"><div class="exp-card-name">Mesa Dinner</div><div class="exp-card-desc">Private dining on the mesa under Sedona stars. Local wine, open fire.</div></div>
+            <div class="exp-card"><div class="exp-card-name">Canyon Recon</div><div class="exp-card-desc">Naturalist-led trek through Boynton Canyon. Perspective guaranteed.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="rule"></div>
+          <div class="flights-label">Extraction Routes via PHX</div>
+          <div class="flights-grid">
+            <div class="flight-item"><div class="city">DFW</div><div class="duration">3 hr</div></div>
+            <div class="flight-item"><div class="city">DCA</div><div class="duration">5 hr</div></div>
+            <div class="flight-item"><div class="city">SFO</div><div class="duration">2 hr</div></div>
+            <div class="flight-item"><div class="city">LAX</div><div class="duration">1.5 hr</div></div>
+          </div>
+          <div style="margin-top:24px;background:rgba(212,175,55,0.04);border:1px solid rgba(212,175,55,0.08);border-radius:10px;padding:20px 22px;">
+            <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.6;font-style:italic;">"Enchantment sits inside the canyon as if it was always there. It wasn't built — it was placed. That precision is the operational standard."</p>
+          </div>
+        </div>
+      </div>
+      <div class="mini-agenda">
+        <div class="mini-agenda-label">Mission Timeline — The Desert</div>
+        <div class="mini-agenda-days">
+          <div class="mini-day"><div class="mini-day-num">Phase 1</div><div class="mini-day-title">Infiltrate</div><div class="mini-day-items">Arrive PHX by 14:00 · Canyon transfer · Welcome assessment · AI environment setup · Mesa dinner under the stars</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 2</div><div class="mini-day-title">Operate</div><div class="mini-day-items">Desert Dawn Protocol (05:47) · Full-day paired build · Canyon guided recon · Private dinner</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 3</div><div class="mini-day-title">Extract</div><div class="mini-day-items">Final build sprint · Roadmap presentation · Infrastructure hand-off · Exfil by 14:00</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 8: SAFE HOUSE — DEER VALLEY ════════════════════════ -->
+  <section class="slide location-slide" id="slide-8" data-index="7">
+    <div class="location-accent" style="width:480px;height:480px;background:var(--navy-light);top:-140px;right:-120px;"></div>
+    <div class="slide-inner">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center;">
+        <div>
+          <div class="section-label">Safe House Bravo // Q3</div>
+          <div class="venue-name">Stein Eriksen Lodge</div>
+          <div class="venue-tagline">Deer Valley, Utah — The Altitude Operation</div>
+          <a href="https://www.steinlodge.com/" target="_blank" rel="noopener" class="resort-cta">Recon: Stein Eriksen Lodge &rarr;</a>
+          <div class="location-details">
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>8,200 feet. Norwegian timber lodge. Forbes Five-Star since forever. The standard was set high from the beginning.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Guided fly fishing on the Provo River. Fireside dinners where the conversation goes where it needs to go.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>At altitude, your lungs work harder. AI forces your business to work smarter. Both strip away the non-essential.</p></div>
+          </div>
+          <div class="signature-moment">
+            <span class="moment-label">Mission Moment</span>
+            <p>8,200 feet. The morning air has an edge. You're on the deck of a Norwegian timber lodge, watching the Wasatch range catch first light. The altitude strips away distraction. That's the point.</p>
+          </div>
+          <div class="experience-grid">
+            <div class="exp-card"><div class="exp-card-name">First Tracks Recon</div><div class="exp-card-desc">Mountain trails at dawn before sessions. Altitude sharpens everything.</div></div>
+            <div class="exp-card"><div class="exp-card-name">Provo River Ops</div><div class="exp-card-desc">Guided fly fishing afternoon. Patience is a skill that transfers.</div></div>
+            <div class="exp-card"><div class="exp-card-name">The Fireside Debrief</div><div class="exp-card-desc">Dinner by the lodge fire. Conversation goes where it needs to.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="rule"></div>
+          <div class="flights-label">Extraction Routes via SLC</div>
+          <div class="flights-grid">
+            <div class="flight-item"><div class="city">DFW</div><div class="duration">3.5 hr</div></div>
+            <div class="flight-item"><div class="city">IAD</div><div class="duration">4.5 hr</div></div>
+            <div class="flight-item"><div class="city">SFO</div><div class="duration">2 hr</div></div>
+            <div class="flight-item"><div class="city">LAX</div><div class="duration">2 hr</div></div>
+          </div>
+          <div style="margin-top:24px;background:rgba(212,175,55,0.04);border:1px solid rgba(212,175,55,0.08);border-radius:10px;padding:20px 22px;">
+            <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.6;font-style:italic;">"Stein Eriksen was built by someone who believed excellence at altitude was worth the effort. That belief shows in every timber beam."</p>
+          </div>
+        </div>
+      </div>
+      <div class="mini-agenda">
+        <div class="mini-agenda-label">Mission Timeline — The Mountain</div>
+        <div class="mini-agenda-days">
+          <div class="mini-day"><div class="mini-day-num">Phase 1</div><div class="mini-day-title">Infiltrate</div><div class="mini-day-items">Arrive SLC by 14:00 · Park City transfer · Welcome assessment · AI environment setup · Fireside dinner</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 2</div><div class="mini-day-title">Operate</div><div class="mini-day-items">First Tracks morning trail · Full-day paired build · Provo River fly fishing · Lodge dinner</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 3</div><div class="mini-day-title">Extract</div><div class="mini-day-items">Final build sprint · Roadmap presentation · Infrastructure hand-off · Exfil by 14:00</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 9: SAFE HOUSE — MIAMI BEACH ════════════════════════ -->
+  <section class="slide location-slide" id="slide-9" data-index="8">
+    <div class="location-accent" style="width:520px;height:520px;background:var(--navy-light);top:-160px;right:-140px;"></div>
+    <div class="slide-inner">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center;">
+        <div>
+          <div class="section-label">Safe House Charlie // Q4</div>
+          <div class="venue-name">Faena Hotel</div>
+          <div class="venue-tagline">Miami Beach, Florida — The Coastal Operation</div>
+          <a href="https://www.faena.com/miami-beach" target="_blank" rel="noopener" class="resort-cta">Recon: Faena Hotel &rarr;</a>
+          <div class="location-details">
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Baz Luhrmann designed the interiors. Francis Mallmann runs the kitchen. When the world's best collaborate, the result is unmistakable.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Sunrise ocean swims. Private yacht sunset cruise on Biscayne Bay. The water is a different kind of clarity.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Miami rewards boldness and punishes hesitation. So does AI. The current moves whether you're in it or not.</p></div>
+          </div>
+          <div class="signature-moment">
+            <span class="moment-label">Mission Moment</span>
+            <p>06:15. The Atlantic is flat and warm. You're swimming before most of Miami is awake. By the time you dry off, the Faena lobby smells like espresso and ambition. The ocean clears the noise.</p>
+          </div>
+          <div class="experience-grid">
+            <div class="exp-card"><div class="exp-card-name">Sunrise Swim</div><div class="exp-card-desc">Morning ocean swim off Faena Beach. Salt water resets the operating system.</div></div>
+            <div class="exp-card"><div class="exp-card-name">Biscayne Bay Charter</div><div class="exp-card-desc">Private sunset cruise. The bay at golden hour is the debrief room.</div></div>
+            <div class="exp-card"><div class="exp-card-name">Mallmann Dinner</div><div class="exp-card-desc">Open-fire dining by the world's most celebrated flame chef.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="rule"></div>
+          <div class="flights-label">Extraction Routes to MIA</div>
+          <div class="flights-grid">
+            <div class="flight-item"><div class="city">DFW</div><div class="duration">3 hr</div></div>
+            <div class="flight-item"><div class="city">DCA</div><div class="duration">3 hr</div></div>
+            <div class="flight-item"><div class="city">SFO</div><div class="duration">5.5 hr</div></div>
+            <div class="flight-item"><div class="city">LAX</div><div class="duration">5 hr</div></div>
+          </div>
+          <div style="margin-top:24px;background:rgba(212,175,55,0.04);border:1px solid rgba(212,175,55,0.08);border-radius:10px;padding:20px 22px;">
+            <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.6;font-style:italic;">"Faena is the only hotel in Miami where the building itself is a statement of intent. How you present your work is part of the work."</p>
+          </div>
+        </div>
+      </div>
+      <div class="mini-agenda">
+        <div class="mini-agenda-label">Mission Timeline — The Coast</div>
+        <div class="mini-agenda-days">
+          <div class="mini-day"><div class="mini-day-num">Phase 1</div><div class="mini-day-title">Infiltrate</div><div class="mini-day-items">Arrive MIA by 14:00 · Check in at Faena · Welcome assessment · AI environment setup · Biscayne Bay sunset charter</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 2</div><div class="mini-day-title">Operate</div><div class="mini-day-items">Sunrise ocean swim (06:15) · Full-day paired build · Beach debrief · Mallmann dinner</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 3</div><div class="mini-day-title">Extract</div><div class="mini-day-items">Final build sprint · Roadmap presentation · Infrastructure hand-off · Exfil by 14:00</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 10: SAFE HOUSE — NASHVILLE ═════════════════════════ -->
+  <section class="slide location-slide" id="slide-10" data-index="9">
+    <div class="location-accent" style="width:480px;height:480px;background:var(--gold);top:-150px;right:-130px;"></div>
+    <div class="slide-inner">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center;">
+        <div>
+          <div class="section-label">Safe House Delta // Q1</div>
+          <div class="venue-name">The Joseph</div>
+          <div class="venue-tagline">Nashville, Tennessee — The Southern Operation</div>
+          <a href="https://www.thejosephnashville.com/" target="_blank" rel="noopener" class="resort-cta">Recon: The Joseph &rarr;</a>
+          <div class="location-details">
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Conde Nast World's Best. James Beard-nominated Yolan restaurant. Southern hospitality is not an accident — it is a discipline.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Private songwriter session at a Music Row studio. Bourbon tasting. Nashville teaches you that craft outlasts trend.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Southern craft is patient technique and deep knowledge. That's how you build AI that actually works. No shortcuts.</p></div>
+          </div>
+          <div class="signature-moment">
+            <span class="moment-label">Mission Moment</span>
+            <p>The porch of The Joseph, 07:00. Nashville is quiet before it's loud. Bourbon-barrel coffee in hand. The songwriter at last night's session said craft outlasts trend. She was talking about music. You were thinking about your portfolio.</p>
+          </div>
+          <div class="experience-grid">
+            <div class="exp-card"><div class="exp-card-name">The Porch Briefing</div><div class="exp-card-desc">Bourbon-barrel coffee on the terrace. The South takes its time.</div></div>
+            <div class="exp-card"><div class="exp-card-name">Music Row Session</div><div class="exp-card-desc">Private songwriter session at a real Music Row studio. Craft up close.</div></div>
+            <div class="exp-card"><div class="exp-card-name">The Long Table</div><div class="exp-card-desc">Yolan restaurant, private dining. James Beard-nominated, deliberately slow.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="rule"></div>
+          <div class="flights-label">Extraction Routes to BNA</div>
+          <div class="flights-grid">
+            <div class="flight-item"><div class="city">DFW</div><div class="duration">2 hr</div></div>
+            <div class="flight-item"><div class="city">DCA</div><div class="duration">2 hr</div></div>
+            <div class="flight-item"><div class="city">SFO</div><div class="duration">4.5 hr</div></div>
+            <div class="flight-item"><div class="city">LAX</div><div class="duration">4 hr</div></div>
+          </div>
+          <div style="margin-top:24px;background:rgba(212,175,55,0.04);border:1px solid rgba(212,175,55,0.08);border-radius:10px;padding:20px 22px;">
+            <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.6;font-style:italic;">"Nashville doesn't rush. The songwriters, the chefs, the distillers — they all learned that the thing worth building takes the time it takes."</p>
+          </div>
+        </div>
+      </div>
+      <div class="mini-agenda">
+        <div class="mini-agenda-label">Mission Timeline — The South</div>
+        <div class="mini-agenda-days">
+          <div class="mini-day"><div class="mini-day-num">Phase 1</div><div class="mini-day-title">Infiltrate</div><div class="mini-day-items">Arrive BNA by 14:00 · Check in · Welcome assessment · AI environment setup · Music Row session · Yolan dinner</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 2</div><div class="mini-day-title">Operate</div><div class="mini-day-items">The Porch morning (07:00) · Full-day paired build · Bourbon tasting · Private dinner</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 3</div><div class="mini-day-title">Extract</div><div class="mini-day-items">Final build sprint · Roadmap presentation · Infrastructure hand-off · Exfil by 14:00</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 11: SAFE HOUSE — GRAND CAYMAN ══════════════════════ -->
+  <section class="slide location-slide" id="slide-11" data-index="10">
+    <div class="location-accent" style="width:500px;height:500px;background:var(--navy-light);top:-150px;right:-140px;"></div>
+    <div class="slide-inner">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center;">
+        <div>
+          <div class="section-label">Safe House Echo // By Invitation</div>
+          <div class="venue-name">The Westin Grand Cayman</div>
+          <div class="venue-tagline">Seven Mile Beach — The Island Operation</div>
+          <a href="https://www.marriott.com/en-us/hotels/gcmmi-the-westin-grand-cayman-seven-mile-beach-resort-and-spa/overview/" target="_blank" rel="noopener" class="resort-cta">Recon: The Westin Grand Cayman &rarr;</a>
+          <div class="location-details">
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>343 rooms on Seven Mile Beach. Private meeting space steps from the Caribbean. The setting removes every excuse not to focus.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>Sunrise snorkel on the reef. Private beach dinner at sunset. The island strips everything to essentials — so does good engineering.</p></div>
+            <div class="location-detail-item"><div class="detail-bullet"></div><p>No state income tax. No pretense. Grand Cayman attracts people who build real things in real economies. That's the room we want.</p></div>
+          </div>
+          <div class="signature-moment">
+            <span class="moment-label">Mission Moment</span>
+            <p>06:00. The Caribbean is flat glass. You're standing in warm water up to your knees, watching the sun come up over the reef. By 08:00 you'll be building. But right now — just this. The simplicity is the point.</p>
+          </div>
+          <div class="experience-grid">
+            <div class="exp-card"><div class="exp-card-name">Reef Dawn Recon</div><div class="exp-card-desc">Morning reef snorkel before sessions. Salt water and silence reset everything.</div></div>
+            <div class="exp-card"><div class="exp-card-name">Beach Dinner</div><div class="exp-card-desc">Private beachside dinner at sunset. Toes in sand, conversation unhurried.</div></div>
+            <div class="exp-card"><div class="exp-card-name">Stingray City Op</div><div class="exp-card-desc">Shallow sandbar, crystal water. Perspective you can't get from a screen.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="rule"></div>
+          <div class="flights-label">Extraction Routes to GCM</div>
+          <div class="flights-grid">
+            <div class="flight-item"><div class="city">DFW</div><div class="duration">3.5 hr</div></div>
+            <div class="flight-item"><div class="city">MIA</div><div class="duration">1.25 hr</div></div>
+            <div class="flight-item"><div class="city">JFK</div><div class="duration">4 hr</div></div>
+            <div class="flight-item"><div class="city">LAX</div><div class="duration">6.5 hr</div></div>
+          </div>
+          <div style="margin-top:24px;background:rgba(212,175,55,0.04);border:1px solid rgba(212,175,55,0.08);border-radius:10px;padding:20px 22px;">
+            <p style="font-size:13px;color:rgba(255,255,255,0.45);line-height:1.6;font-style:italic;">"Seven Mile Beach doesn't try to impress you. It just is. Building something so good it speaks for itself — that's the operational standard."</p>
+          </div>
+        </div>
+      </div>
+      <div class="mini-agenda">
+        <div class="mini-agenda-label">Mission Timeline — The Island</div>
+        <div class="mini-agenda-days">
+          <div class="mini-day"><div class="mini-day-num">Phase 1</div><div class="mini-day-title">Infiltrate</div><div class="mini-day-items">Arrive GCM by 14:00 · Check in · Welcome assessment · AI environment setup · Beach sunset dinner</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 2</div><div class="mini-day-title">Operate</div><div class="mini-day-items">Reef Dawn snorkel (06:00) · Full-day paired build · Stingray City excursion · Private dinner</div></div>
+          <div class="mini-day"><div class="mini-day-num">Phase 3</div><div class="mini-day-title">Extract</div><div class="mini-day-items">Final build sprint · Roadmap presentation · Infrastructure hand-off · Exfil by 14:00</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 12: OPERATIONS MAP ═════════════════════════════════ -->
+  <section class="slide" id="slide-12" data-index="11">
+    <div class="slide-inner" style="text-align:center;">
+      <div class="slide-header">
+        <div class="section-label">Global Operations Map</div>
+        <h2>Choose Your Safe House</h2>
+        <p class="slide-subtitle" style="color:rgba(255,255,255,0.45);margin:0 auto;">Five locations. Five distinct operational environments. Select the theater that matches your mission profile.</p>
+      </div>
+      <div class="map-wrap">
+        <div id="leaflet-map"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 13: MISSION INVESTMENT ═════════════════════════════ -->
+  <section class="slide" id="slide-13" data-index="12" role="region" aria-label="Mission Investment">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div class="section-label">Mission Investment</div>
+        <h2>Here's Exactly Where<br>Your Funding Goes.</h2>
+        <p class="slide-subtitle">Full transparency. We show you the operational budget so you understand the value — and what VSP invests alongside you.</p>
+      </div>
+      <div class="investment-visual">
+        <div class="investment-ratio"><div class="ratio-number">5.4&times;</div><div class="ratio-label">VSP Multiplier</div></div>
+        <div class="investment-bar-wrap">
+          <div class="investment-bar">
+            <div class="inv-you" style="width:15.6%;">You: $10K</div>
+            <div class="inv-vsp">VSP Invests: $54K</div>
+          </div>
+          <p class="investment-caption">For every dollar you invest, <strong>VSP deploys $5.40 of engineering resources alongside you</strong>. This isn't a profit center — it's how we recruit operatives who matter.</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:32px;align-items:start;">
+        <div class="cost-breakdown">
+          <div class="cb-title">Your $10,000 Covers</div>
+          <div class="cost-line"><span>Luxury accommodation (3 nights)</span><span>$2,700</span></div>
+          <div class="cost-line"><span>All meals + curated dining</span><span>$1,200</span></div>
+          <div class="cost-line"><span>Private space + AV</span><span>$500</span></div>
+          <div class="cost-line"><span>Signature experiences (2)</span><span>$750</span></div>
+          <div class="cost-line"><span>Materials + printed roadmap</span><span>$300</span></div>
+          <div class="cost-line"><span>Taxes, fees, gratuity</span><span>$1,050</span></div>
+          <div class="cost-line"><span>Event logistics</span><span>$1,000</span></div>
+          <div class="cost-line total"><span>Hard costs</span><span>$7,500</span></div>
+          <div class="cost-line" style="color:rgba(255,255,255,0.35);font-size:12px;"><span>Buffer / contingency</span><span>$2,500</span></div>
+          <div class="cost-line vsp-header"><span>VSP Invests (Not Charged)</span><span></span></div>
+          <div class="cost-line"><span>5 engineers x 4 days</span><span>$30,000</span></div>
+          <div class="cost-line"><span>Principal facilitator x 4 days</span><span>$10,000</span></div>
+          <div class="cost-line"><span>VSP team travel + lodging</span><span>$9,000</span></div>
+          <div class="cost-line"><span>Pre-event curation + planning</span><span>$5,000</span></div>
+          <div class="cost-line vsp-total"><span>VSP investment</span><span>$54,000</span></div>
+        </div>
+        <div>
+          <div class="pricing-tiers">
+            <div class="tier-card">
+              <div class="tier-price">$10,000</div>
+              <div class="tier-name">// THE OPERATIVE</div>
+              <ul class="tier-features">
+                <li>3 nights luxury safe house</li>
+                <li>All meals + curated dining</li>
+                <li>2 signature field experiences</li>
+                <li>Paired VSP engineer for 72 hours</li>
+                <li>Working Claude Code environment</li>
+                <li>Custom workflow prototype</li>
+                <li>30-day secure comms channel</li>
+              </ul>
+            </div>
+            <div class="tier-card featured">
+              <div class="tier-badge">Recommended</div>
+              <div class="tier-price">$15,000</div>
+              <div class="tier-name">// THE HANDLER</div>
+              <ul class="tier-features">
+                <li>Everything in The Operative</li>
+                <li class="plus-item">Pre-mission 1:1 discovery call</li>
+                <li class="plus-item">60-day post-mission engineering support</li>
+                <li class="plus-item">3 check-in calls with your engineer</li>
+                <li class="plus-item">AI implementation resource vault</li>
+                <li class="plus-item">Personalized action plan (5 days)</li>
+              </ul>
+            </div>
+            <div class="tier-card">
+              <div class="tier-price">$25,000</div>
+              <div class="tier-name">// THE ASSET</div>
+              <ul class="tier-features">
+                <li>Everything in The Handler</li>
+                <li class="plus-item">Dedicated 1:1 engineer (not shared)</li>
+                <li class="plus-item">90-day advisory engagement</li>
+                <li class="plus-item">Weekly 30-min engineer check-ins</li>
+                <li class="plus-item">VSP attends one stakeholder brief</li>
+                <li class="plus-item">12-month access to VSP operator network</li>
+                <li class="plus-item">First right of refusal on next cohort</li>
+              </ul>
+            </div>
+          </div>
+          <p class="pricing-note">We cap every cohort at 10–12 operatives. This is not artificial scarcity — intimate cells are how the engineering model works.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 14: MISSION CALENDAR ═══════════════════════════════ -->
+  <section class="slide" id="slide-14" data-index="13">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div class="section-label">2026 Mission Calendar</div>
+        <h2>Five Operations. Five Theaters.</h2>
+        <p class="slide-subtitle">Each mission is independent — designed for a distinct operational environment. Deploy to one. Deploy to all five.</p>
+      </div>
+      <div class="grid-5">
+        <div class="quarter-card"><div class="quarter-label">Q1 — Jan to Mar</div><h3>Nashville</h3><div class="q-tagline">"Built Slow, Built Right"</div><p class="q-vibe">The Joseph. Southern craft, patience, deep knowledge. The discipline of doing it right.</p></div>
+        <div class="quarter-card"><div class="quarter-label">Q2 — Apr to Jun</div><h3>Sedona</h3><div class="q-tagline">"The Desert Operation"</div><p class="q-vibe">Enchantment Resort. Red rock walls, canyon clarity, desert efficiency.</p></div>
+        <div class="quarter-card"><div class="quarter-label">Q3 — Jul to Sep</div><h3>Deer Valley</h3><div class="q-tagline">"The Altitude Operation"</div><p class="q-vibe">Stein Eriksen Lodge. Norwegian timber, 8,200 feet, Forbes Five-Star.</p></div>
+        <div class="quarter-card"><div class="quarter-label">Q4 — Oct to Dec</div><h3>Miami Beach</h3><div class="q-tagline">"The Coastal Operation"</div><p class="q-vibe">Faena Hotel. Luhrmann interiors, Mallmann kitchen. Boldness rewarded.</p></div>
+        <div class="quarter-card"><div class="quarter-label">Select — Invitation</div><h3>Grand Cayman</h3><div class="q-tagline">"The Island Operation"</div><p class="q-vibe">The Westin Seven Mile Beach. Caribbean clarity, island simplicity.</p></div>
+      </div>
+      <p class="calendar-note">Each cohort is independent. Deploy to one. Deploy to all five. Alumni clearance available for returning operatives.</p>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 15: OPERATIVE PROFILES ═════════════════════════════ -->
+  <section class="slide" id="slide-15" data-index="14">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div class="section-label">Operative Profiles</div>
+        <h2>Application-Only.<br>Vetted for Complementarity.</h2>
+        <p class="slide-subtitle">We review every application. We build cells that make the room better for everyone in it. No competitors. No conflicts.</p>
+      </div>
+      <div class="grid-3" style="margin-bottom:28px;">
+        <div class="profile-card"><h3>General Partners</h3><p>You see the AI wave coming. You want your fund ahead of it, not reading about it in a newsletter written by someone who also hasn't built anything.</p></div>
+        <div class="profile-card"><h3>Operating Partners &amp; Platform</h3><p>You're the one who deploys technology across the portfolio. You need tools, not theories. Something you can hand to a portfolio company Monday morning.</p></div>
+        <div class="profile-card"><h3>Portfolio Company CxOs</h3><p>Your investors are asking about AI. You want to show them something real — a working prototype, a roadmap with your engineer's signature on it.</p></div>
+      </div>
+      <div class="cohort-callout">
+        <div class="cohort-callout-dot">C</div>
+        <p>We select each cell for <strong>complementarity</strong> — different sectors, different stages, zero competition within the room. The intelligence network you build here is part of the return. Chatham House Rule protects everyone.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 16: FAMILY PROTOCOL ════════════════════════════════ -->
+  <section class="slide" id="slide-16" data-index="15" role="region" aria-label="Family Protocol">
+    <div class="slide-inner" style="display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:3;">
+      <div class="family-icon">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="section-label">Family Protocol</div>
+      <div class="rule centered"></div>
+      <h2>Bring Your Family.<br>Stay Focused.</h2>
+      <p class="family-lead">The best operatives don't leave guilt at home. We design for focus — and sometimes that means bringing the people who matter most.</p>
+      <div class="family-offer">
+        <p>We <strong>accommodate meals for one additional guest per operative, complimentary</strong>. Bring your spouse, partner, or family — enjoy the safe house together while you build something real.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 17: ACCEPT YOUR MISSION ════════════════════════════ -->
+  <section class="slide" id="slide-17" data-index="16" role="region" aria-label="Accept Your Mission">
+    <div class="slide-inner" style="display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:3;">
+      <div class="vsp-diamond small">
+        <div class="layer layer-navy"></div>
+        <div class="layer layer-yellow"></div>
+        <div class="layer layer-green"></div>
+      </div>
+      <div class="classified-stamp gold" style="margin-bottom:20px;">Eyes Only</div>
+      <div class="rule centered"></div>
+      <h2>Your Mission,<br>Should You Choose to Accept It.</h2>
+      <p class="closing-tagline">
+        72 hours. Embedded engineers. Chatham House Rule. Infrastructure you deploy Monday morning.
+      </p>
+      <a href="mailto:tyler@vspartners.us" class="apply-btn">Request Clearance</a>
+      <p class="contact-line">Secure line: <a href="mailto:tyler@vspartners.us">tyler@vspartners.us</a></p>
+      <div style="width:40px;height:1px;background:rgba(212,175,55,0.12);margin-bottom:16px;"></div>
+      <p class="footer-wordmark">Victory Square Partners // AI Enablement for Operators Who Build</p>
+      <p class="self-destruct">// This briefing will self-destruct in your memory. What you build will not.</p>
+    </div>
+  </section>
+
+  <!-- ═══ JavaScript ═══════════════════════════════════════════════ -->
+  <script>
+    (function () {
+      'use strict';
+
+      var slides = Array.from(document.querySelectorAll('.slide'));
+      var dots = Array.from(document.querySelectorAll('.nav-dot'));
+
+      var slideObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            var idx = parseInt(entry.target.dataset.index, 10);
+            updateDots(idx);
+            if (entry.target.id === 'slide-6') { animateTimeline(); }
+          }
+        });
+      }, { threshold: 0.3 });
+
+      slides.forEach(function (s) { slideObserver.observe(s); });
+
+      function updateDots(activeIdx) {
+        dots.forEach(function (d, i) { d.classList.toggle('active', i === activeIdx); });
+      }
+
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          var target = parseInt(dot.dataset.target, 10);
+          if (slides[target]) { slides[target].scrollIntoView({ behavior: 'smooth' }); }
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        var idx = getCurrentSlideIndex();
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          slides[Math.min(idx + 1, slides.length - 1)].scrollIntoView({ behavior: 'smooth' });
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          slides[Math.max(idx - 1, 0)].scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+
+      function getCurrentSlideIndex() {
+        var closest = 0, minDist = Infinity;
+        slides.forEach(function (s, i) {
+          var dist = Math.abs(s.getBoundingClientRect().top);
+          if (dist < minDist) { minDist = dist; closest = i; }
+        });
+        return closest;
+      }
+
+      function animateTimeline() {
+        document.querySelectorAll('.timeline-item').forEach(function (item, i) {
+          setTimeout(function () { item.classList.add('ti-visible'); }, i * 90);
+        });
+      }
+
+      if (slides[0]) { slides[0].classList.add('visible'); }
+
+      /* ── Leaflet Map ─────────────────────────────────────────── */
+      var map = L.map('leaflet-map', {
+        center: [29.5, -86], zoom: 5,
+        zoomControl: true, scrollWheelZoom: false
+      });
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+        subdomains: 'abcd', maxZoom: 19
+      }).addTo(map);
+
+      var locations = [
+        { lat: 34.8697, lng: -111.8511, venue: 'Enchantment Resort', place: 'Sedona, Arizona', quarter: 'Safe House Alpha // Q2', color: '#d4af37', url: 'https://www.enchantmentresort.com/', slideId: 'slide-7' },
+        { lat: 40.6261, lng: -111.4978, venue: 'Stein Eriksen Lodge', place: 'Deer Valley, Utah', quarter: 'Safe House Bravo // Q3', color: '#d4af37', url: 'https://www.steinlodge.com/', slideId: 'slide-8' },
+        { lat: 25.7957, lng: -80.1268, venue: 'Faena Hotel', place: 'Miami Beach, Florida', quarter: 'Safe House Charlie // Q4', color: '#d4af37', url: 'https://www.faena.com/miami-beach', slideId: 'slide-9' },
+        { lat: 36.1558, lng: -86.7742, venue: 'The Joseph', place: 'Nashville, Tennessee', quarter: 'Safe House Delta // Q1', color: '#d4af37', url: 'https://www.thejosephnashville.com/', slideId: 'slide-10' },
+        { lat: 19.3313, lng: -81.2356, venue: 'The Westin Grand Cayman', place: 'Seven Mile Beach', quarter: 'Safe House Echo // Select', color: '#d4af37', url: 'https://www.marriott.com/en-us/hotels/gcmmi-the-westin-grand-cayman-seven-mile-beach-resort-and-spa/overview/', slideId: 'slide-11' }
+      ];
+
+      locations.forEach(function (loc) {
+        var icon = L.divIcon({
+          className: '',
+          html: '<div style="width:14px;height:14px;border-radius:50%;background:' + loc.color + ';border:2px solid rgba(255,255,255,0.6);box-shadow:0 0 12px ' + loc.color + '80, 0 0 24px ' + loc.color + '40;"></div>',
+          iconSize: [14, 14], iconAnchor: [7, 7], popupAnchor: [0, -10]
+        });
+        var popup = '<div class="popup-quarter" style="color:' + loc.color + ';">' + loc.quarter + '</div>' +
+          '<div class="popup-venue">' + loc.venue + '</div>' +
+          '<div class="popup-location">' + loc.place + '</div>' +
+          '<a href="' + loc.url + '" target="_blank" rel="noopener" class="popup-cta">Recon &rarr;</a>' +
+          '&nbsp; <a href="#' + loc.slideId + '" class="popup-cta" onclick="document.getElementById(\'' + loc.slideId + '\').scrollIntoView({behavior:\'smooth\'});return false;">Intel &rarr;</a>';
+        L.marker([loc.lat, loc.lng], { icon: icon }).addTo(map).bindPopup(popup, { maxWidth: 260 });
+      });
+
+      var bounds = L.latLngBounds(locations.map(function (l) { return [l.lat, l.lng]; }));
+      map.fitBounds(bounds.pad(0.3));
+
+      var mapObserver = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { map.invalidateSize(); }
+      }, { threshold: 0.1 });
+      mapObserver.observe(document.getElementById('slide-12'));
+    })();
+  </script>
+</body>
+</html>
